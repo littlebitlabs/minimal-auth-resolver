@@ -35,7 +35,17 @@ With the compose in [deploy/](../deploy/) (edit list in its README):
 cd deploy && docker compose up --build -d
 ```
 
-Or plain `docker run`, after `docker build -t minimal-auth-resolver .`:
+To run the published image instead of building it
+([registry](https://artifacts.littlebitlabs.com/littlebitlabs/-/packages/container/minimal-auth-resolver),
+pulls are anonymous), add the override; `RESOLVER_VERSION` pins a release:
+
+```bash
+cd deploy && RESOLVER_VERSION=0.4.5 docker compose \
+  -f docker-compose.yml -f docker-compose.published.yml up -d
+```
+
+Or plain `docker run`, after `docker build -t minimal-auth-resolver .`
+(or `docker pull artifacts.littlebitlabs.com/littlebitlabs/minimal-auth-resolver:0.4.5`):
 
 ```bash
 docker run -d --name resolver --network my-private-net \
@@ -113,7 +123,8 @@ on a schedule, kept off the host.
 
 ## Upgrades
 
-1. Build the new image (`docker build …` or `docker compose build resolver`).
+1. Get the new image: build it (`docker build …` or `docker compose build resolver`),
+   or pull it (`RESOLVER_VERSION=X.Y.Z` with the published override, as above).
 2. Restart the resolver (`docker compose up -d resolver`).
 
 Schema migrations run automatically at start: the SQL files embedded in

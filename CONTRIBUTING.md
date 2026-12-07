@@ -86,7 +86,14 @@ git tag -a "vX.Y.Z-YYYY-MM-DD" -m "resolver X.Y.Z"
 git push origin main --follow-tags
 ```
 
-- No image is published yet; the registry decision is tracked in issue #5.
+- Then publish the image from the tag (needs Docker with buildx and a registry token with `write:package`, exported as `REGISTRY_USER` and `REGISTRY_TOKEN`, or a prior `docker login artifacts.littlebitlabs.com`):
+
+```bash
+scripts/publish.sh --dry-run   # build and check, push nothing
+scripts/publish.sh             # pushes :X.Y.Z and :latest, amd64 + arm64
+```
+
+- Published images: `artifacts.littlebitlabs.com/littlebitlabs/minimal-auth-resolver`.
 
 ## Reporting a security problem
 

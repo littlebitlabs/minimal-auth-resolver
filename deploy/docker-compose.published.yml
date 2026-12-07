@@ -1,0 +1,8 @@
+# Override: run the published resolver image instead of building it.
+#   cd deploy
+#   RESOLVER_VERSION=0.4.5 docker compose -f docker-compose.yml -f docker-compose.published.yml up -d
+# Without RESOLVER_VERSION you get :latest. Pulls are anonymous.
+services:
+  resolver:
+    image: artifacts.littlebitlabs.com/littlebitlabs/minimal-auth-resolver:${RESOLVER_VERSION:-latest}
+    pull_policy: always

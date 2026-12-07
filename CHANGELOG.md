@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 ### Added
+- `scripts/publish.sh`: builds the image from a tagged release and pushes
+  `minimal-auth-resolver:X.Y.Z` and `:latest` (amd64 + arm64) to the
+  Littlebit Labs registry; `--dry-run` builds and checks only. Release steps
+  are in CONTRIBUTING.md.
+- `deploy/docker-compose.published.yml`: override that runs the published
+  image instead of building it (`RESOLVER_VERSION` pins a release).
 ### Changed
 ### Fixed
 

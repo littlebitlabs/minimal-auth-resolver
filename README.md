@@ -180,6 +180,9 @@ Or with Docker:
 docker build -t minimal-auth-resolver .
 ```
 
+Or pull the published image (anonymous):
+`docker pull artifacts.littlebitlabs.com/littlebitlabs/minimal-auth-resolver`.
+
 ## Deploy
 
 <img alt="The production stack: callers, gateway, identity provider, auth resolver, Minimal Core, Postgres" src="docs/img/production-stack-light.svg">
