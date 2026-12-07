@@ -1,14 +1,11 @@
 # Checks: gofmt-clean, build, vet, race tests, and a working Docker image.
 #
-# PARKED: manual trigger only. GitHub Actions is paid for private repositories
-# and free for public ones, so nothing runs by itself until this repository is
-# public. To switch it on then, replace `workflow_dispatch:` with:
-#   push:
-#   pull_request:
-# Until then, run the same checks locally: scripts/check.sh
+# Runs on every push and pull request. Same checks locally: scripts/check.sh
 name: ci
 
 on:
+  push:
+  pull_request:
   workflow_dispatch:
 
 permissions:

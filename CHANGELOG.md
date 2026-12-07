@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 ### Changed
+- CI runs on push and pull request now that the public copy is live (free for public repositories).
+### Changed
 - `scripts/mirror-sync.sh` also fails the sync if a local path, the private account name or the owner's initials survive in the export, or if `MEMORY.md`, `PLAN.md` or `.claude` is still in it.
 
 ## [0.4.4] - 2026-12-07
