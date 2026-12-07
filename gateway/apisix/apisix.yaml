@@ -1,0 +1,53 @@
+# Reference route: every request is cleaned, judged by the resolver, and only
+# then sent to the engine. Change the three values marked "yours".
+routes:
+  - id: engine
+    hosts: ["*.api.localhost"]          # yours: <workspace>.<your API domain>
+    uri: /*
+    plugins:
+      # Step 1: clean the request before anything trusts it.
+      serverless-pre-function:
+        phase: rewrite
+        functions:
+          - |
+            return function(conf, ctx)
+              local core = require("apisix.core")
+              -- Credentials travel in a header, never in the URL, and the old
+              -- spellings are never accepted. Refuse them here: the resolver
+              -- only sees the headers listed below, so it cannot, but the
+              -- engine would receive them.
+              -- Argument names are compared in lower case (an engine may not
+              -- care how they are spelled); APISIX reads every argument, not
+              -- the first 100, and decodes %-encoded names before this runs.
+              local refused = {["pwt"] = true, ["access_token"] = true,
+                               ["lb-access-token"] = true, ["lb_access_token"] = true}
+              local found = core.request.header(ctx, "X-Power-Token") ~= nil
+              for name in pairs(core.request.get_uri_args(ctx)) do
+                if type(name) == "string" and refused[name:lower()] then found = true end
+              end
+              if found then
+                return 401, {error = "deprecated_credential",
+                             detail = "send credentials in a header: Authorization: Bearer, or LB-Access-Token"}
+              end
+              -- The engine trusts these headers: drop the client's own copies.
+              for _, name in ipairs({"X-Org-ID", "X-Project-ID", "X-Space-ID", "X-Feature-ID",
+                                     "X-User-ID", "X-User-Role", "X-User-Roles", "X-Forwarded-For"}) do
+                core.request.set_header(ctx, name, nil)
+              end
+              -- The workspace is the first label of the host name, never a client header.
+              core.request.set_header(ctx, "X-Trial-Slug", ctx.var.host:match("^([^.]+)%."))
+              -- The client address is the real connection address, never a client header.
+              core.request.set_header(ctx, "X-Pitstop-Client-Addr", ctx.var.remote_addr)
+            end
+      # Step 2: ask the resolver. A refusal goes back to the client as it is,
+      # and the engine is never called.
+      forward-auth:
+        uri: http://resolver:8788/auth/verify   # yours: the resolver, on a private network
+        request_method: POST
+        request_headers: [Authorization, LB-Access-Token, X-Trial-Slug, X-Pitstop-Client-Addr]
+        upstream_headers: [X-Org-ID, X-Project-ID, X-Space-ID, X-Feature-ID, X-User-ID, X-User-Role, X-User-Roles]
+    upstream:
+      type: roundrobin
+      nodes:
+        "engine:8080": 1                # yours: the engine, on a private network
+#END

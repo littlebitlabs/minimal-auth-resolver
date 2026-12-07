@@ -1,0 +1,123 @@
+{
+  "realm": "acme",
+  "enabled": true,
+  "sslRequired": "none",
+  "roles": {
+    "realm": [
+      {
+        "name": "minimal-editors"
+      },
+      {
+        "name": "minimal-viewers"
+      },
+      {
+        "name": "unrelated"
+      },
+      {
+        "name": "minimal-owners"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "minimal-cli",
+      "enabled": true,
+      "publicClient": true,
+      "directAccessGrantsEnabled": true,
+      "standardFlowEnabled": false,
+      "protocolMappers": [
+        {
+          "name": "minimal-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "minimal-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "other-app",
+      "enabled": true,
+      "publicClient": true,
+      "directAccessGrantsEnabled": true,
+      "standardFlowEnabled": false
+    }
+  ],
+  "users": [
+    {
+      "username": "alice",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "alice@example.test",
+      "firstName": "Alice",
+      "lastName": "Test",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "alice-test-pw",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "minimal-editors"
+      ]
+    },
+    {
+      "username": "bob",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "bob@example.test",
+      "firstName": "Bob",
+      "lastName": "Test",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "bob-test-pw",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "minimal-viewers"
+      ]
+    },
+    {
+      "username": "carol",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "carol@example.test",
+      "firstName": "Carol",
+      "lastName": "Test",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "carol-test-pw",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "unrelated"
+      ]
+    },
+    {
+      "username": "olga",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "olga@example.test",
+      "firstName": "Olga",
+      "lastName": "Test",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "olga-test-pw",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "minimal-owners"
+      ]
+    }
+  ]
+}

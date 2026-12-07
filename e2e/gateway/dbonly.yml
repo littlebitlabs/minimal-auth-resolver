@@ -1,0 +1,9 @@
+# DB-only variant, layered over docker-compose.yml by run-dbonly.sh:
+# no workspaces.json is mounted anywhere and WORKSPACES_FILE is unset, so
+# the resolver starts on Postgres alone and run-dbonly.sh provisions the
+# workspaces the DB-first way — `resolver workspace add`.
+services:
+  resolver:
+    environment:
+      WORKSPACES_FILE: !reset null
+    volumes: !reset []

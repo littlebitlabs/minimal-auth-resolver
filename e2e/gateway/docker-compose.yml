@@ -1,0 +1,65 @@
+# End-to-end test: a real APISIX runs the reference config from
+# gateway/apisix/, in front of the resolver and a stub engine.
+# Run it with ./run.sh. Nothing is published to the host.
+name: resolver-e2e-gateway
+
+services:
+  postgres:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_PASSWORD: resolver-test-pw   # throwaway instance, test only
+    healthcheck:
+      # over TCP: the socket answers too early, while the image still sets up
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 2s
+    networks: [private]
+
+  resolver:
+    build: ../..
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgres://postgres:resolver-test-pw@postgres:5432/postgres?sslmode=disable
+      WORKSPACES_FILE: /etc/resolver/workspaces.json
+      RESOLVER_ADDR_RATE: "30"   # low, so the flood check is quick
+    volumes:
+      - ./workspaces.json:/etc/resolver/workspaces.json:ro
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/resolver", "-healthz"]
+      interval: 2s
+    networks: [private]
+
+  engine:
+    build: ./engine
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/engine", "-healthz"]
+      interval: 2s
+    networks: [private]
+
+  gateway:
+    image: apache/apisix:3.21.0-debian
+    depends_on:
+      resolver: { condition: service_healthy }
+      engine: { condition: service_healthy }
+    environment:
+      APISIX_STAND_ALONE: "true"
+    volumes:
+      # the very files a user copies
+      - ../../gateway/apisix/config.yaml:/usr/local/apisix/conf/config.yaml:ro
+      - ../../gateway/apisix/apisix.yaml:/usr/local/apisix/conf/apisix.yaml:ro
+    networks: [public, private]
+
+  # The client. It sits on the public network only: the gateway is all it can reach.
+  test:
+    image: curlimages/curl:8.23.0
+    profiles: [test]   # started by run.sh, once the tokens exist
+    entrypoint: ["sh", "/e2e/test.sh"]
+    environment: [VIEWER_TOKEN, REVOKED_TOKEN, RESOLVER_IP, ENGINE_IP]   # set by run.sh
+    volumes:
+      - ./test.sh:/e2e/test.sh:ro
+    networks: [public]
+
+networks:
+  public: {}
+  private:
+    internal: true   # no way in or out except through the gateway

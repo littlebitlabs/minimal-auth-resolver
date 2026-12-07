@@ -1,0 +1,9 @@
+# Secrets and local state — never committed
+.env.local
+.env
+/workspaces.json
+# Build outputs
+/resolver
+dist/
+# OS junk
+.DS_Store

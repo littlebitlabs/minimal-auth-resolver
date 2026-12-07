@@ -1,0 +1,53 @@
+{
+  "realm": "stranger",
+  "enabled": true,
+  "sslRequired": "none",
+  "roles": {
+    "realm": [
+      {
+        "name": "minimal-editors"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "minimal-cli",
+      "enabled": true,
+      "publicClient": true,
+      "directAccessGrantsEnabled": true,
+      "standardFlowEnabled": false,
+      "protocolMappers": [
+        {
+          "name": "minimal-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "minimal-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "mallory",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "mallory@example.test",
+      "firstName": "Mallory",
+      "lastName": "Test",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "mallory-test-pw",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "minimal-editors"
+      ]
+    }
+  ]
+}

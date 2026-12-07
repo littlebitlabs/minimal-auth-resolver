@@ -1,0 +1,47 @@
+# End-to-end test: a real Keycloak issues tokens, the resolver judges them,
+# and a Keycloak-signed owner manages workspace tokens over the admin API.
+# The metrics and the audit log are checked on the way.
+# Run it with ./run.sh. Nothing is published to the host: the test runs
+# inside this network, so tokens, discovery and keys all use one issuer URL.
+name: resolver-e2e-keycloak
+
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin-test-pw   # throwaway instance, test only
+    volumes:
+      - ./realms:/opt/keycloak/data/import:ro
+
+  postgres:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_PASSWORD: resolver-test-pw   # throwaway instance, test only
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 2s
+
+  resolver:
+    build: ../..
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      RESOLVER_CONFIG: /etc/resolver/resolver.json
+      WORKSPACES_FILE: /etc/resolver/workspaces.json
+      DATABASE_URL: postgres://postgres:resolver-test-pw@postgres:5432/postgres?sslmode=disable
+      RESOLVER_ADMIN_LISTEN: ":8789"
+      RESOLVER_ADMIN_ROLE: owner
+      RESOLVER_ADMIN_TOKEN_ROLES: viewer,editor
+      RESOLVER_METRICS_LISTEN: ":8790"
+    volumes:
+      - ./resolver.json:/etc/resolver/resolver.json:ro
+      - ./workspaces.json:/etc/resolver/workspaces.json:ro
+
+  test:
+    image: curlimages/curl:8.23.0
+    depends_on: [keycloak, resolver]
+    entrypoint: ["sh", "/e2e/test.sh"]
+    volumes:
+      - ./test.sh:/e2e/test.sh:ro

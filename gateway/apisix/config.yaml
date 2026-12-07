@@ -1,0 +1,11 @@
+# APISIX reads its routes from apisix.yaml, next to this file. No etcd.
+deployment:
+  role: data_plane
+  role_data_plane:
+    config_provider: yaml
+
+# Drop headers spelled with underscores (X_User_Roles). APISIX lets them
+# through by default, and some engine frameworks read them as X-User-Roles.
+nginx_config:
+  http:
+    underscores_in_headers: "off"

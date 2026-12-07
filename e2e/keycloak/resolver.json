@@ -1,0 +1,16 @@
+{
+  "oidc": [
+    {
+      "name": "keycloak",
+      "issuer": "http://keycloak:8080/realms/acme",
+      "audience": "minimal-api",
+      "roles_claim": "realm_access.roles",
+      "role_map": {
+        "minimal-editors": "editor",
+        "minimal-viewers": "viewer",
+        "minimal-owners": "owner"
+      },
+      "workspaces": ["acme"]
+    }
+  ]
+}

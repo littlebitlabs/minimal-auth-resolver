@@ -1,0 +1,67 @@
+# A minimal real deployment: APISIX in front, the resolver and its Postgres
+# on an internal network. DB-first: workspaces are rows, created with
+# `docker compose run --rm --no-deps resolver workspace add …` — no
+# workspaces.json. What to edit: deploy/README.md.
+name: minimal-auth
+
+services:
+  postgres:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/pg_password
+    secrets: [pg_password]
+    volumes:
+      # postgres 18+ keeps its data in a version subdirectory under this mount
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 2s
+    networks: [private]
+    restart: unless-stopped
+
+  resolver:
+    build: ..   # or: image: <the image you built and pushed yourself>
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      DATABASE_URL_FILE: /run/secrets/database_url
+      # To accept your identity provider's JWTs, mount a resolver.json and add:
+      #   RESOLVER_CONFIG: /etc/resolver/resolver.json
+    secrets: [database_url]
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/resolver", "-healthz"]
+      interval: 5s
+    networks: [private]
+    restart: unless-stopped
+
+  gateway:
+    image: apache/apisix:3.21.0-debian
+    depends_on:
+      resolver: { condition: service_healthy }
+    environment:
+      APISIX_STAND_ALONE: "true"
+    volumes:
+      # the reference config; change the values marked "yours" in apisix.yaml
+      - ../gateway/apisix/config.yaml:/usr/local/apisix/conf/config.yaml:ro
+      - ../gateway/apisix/apisix.yaml:/usr/local/apisix/conf/apisix.yaml:ro
+    ports:
+      - "9080:9080"   # the only published port; terminate TLS here or in front
+    networks: [public, private]
+    restart: unless-stopped
+
+  # The Minimal engine is yours to add here (on the private network only),
+  # or point apisix.yaml's upstream.nodes at where it already runs.
+
+networks:
+  public: {}
+  private:
+    internal: true   # the resolver and Postgres are unreachable from outside
+
+volumes:
+  pgdata:
+
+secrets:
+  pg_password:
+    file: ./secrets/pg_password
+  database_url:
+    file: ./secrets/database_url

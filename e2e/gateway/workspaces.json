@@ -1,0 +1,6 @@
+{
+  "slugs": {
+    "acme":  { "org_id": "ORG-ACME",  "project_id": "PROJ-ACME",  "space_id": "SPACE-ACME",  "feature_id": "FEAT-ACME" },
+    "other": { "org_id": "ORG-OTHER", "project_id": "PROJ-OTHER", "space_id": "SPACE-OTHER", "feature_id": "FEAT-OTHER" }
+  }
+}
