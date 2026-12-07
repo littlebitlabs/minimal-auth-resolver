@@ -1,0 +1,92 @@
+<svg viewBox="0 0 1060 620" xmlns="http://www.w3.org/2000/svg" font-family="ui-sans-serif,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" role="img" aria-label="The production stack: callers, gateway, identity provider, auth resolver, Minimal Core, Postgres">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5b6b82"/>
+    </marker>
+  </defs>
+
+  <rect width="1060" height="620" rx="12" fill="#f8fafc"/>
+
+  <text x="530" y="48" text-anchor="middle" fill="#0f172a" font-size="22" font-weight="700">Going to production — the complete stack</text>
+  <text x="530" y="74" text-anchor="middle" fill="#5b6b82" font-size="13">identity is a layer in front of Core — your backend changes nothing</text>
+
+  <!-- identity provider -->
+  <rect x="640" y="104" width="250" height="110" rx="10" fill="#ffffff" stroke="#fcd34d" stroke-width="1.5"/>
+  <text x="765" y="132" text-anchor="middle" fill="#b45309" font-size="15" font-weight="700">Your identity provider</text>
+  <text x="765" y="156" text-anchor="middle" fill="#334155" font-size="12">Keycloak · Auth0 · Okta · Entra · Google</text>
+  <text x="765" y="176" text-anchor="middle" fill="#334155" font-size="12">any OpenID Connect — answers</text>
+  <text x="765" y="194" text-anchor="middle" fill="#334155" font-size="12">“who is this?”, cryptographically</text>
+
+  <!-- resolver -->
+  <rect x="280" y="104" width="310" height="130" rx="10" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="435" y="132" text-anchor="middle" fill="#1d4ed8" font-size="15" font-weight="700">minimal-auth-resolver</text>
+  <text x="435" y="156" text-anchor="middle" fill="#334155" font-size="12">credential in → identity headers out</text>
+  <text x="435" y="176" text-anchor="middle" fill="#334155" font-size="12">OIDC JWT · mk_ workspace token · your webhook</text>
+  <text x="435" y="196" text-anchor="middle" fill="#334155" font-size="12">every check fails closed</text>
+  <text x="435" text-anchor="middle" fill="#5b6b82" font-size="10.5" y="214">X-Org-Id · X-Project-Id · X-Space-Id ·</text>
+  <text x="435" text-anchor="middle" fill="#5b6b82" font-size="10.5" y="228">X-Feature-Id · X-User-Id · X-User-Roles</text>
+
+  <!-- resolver <-> idp -->
+  <line x1="590" y1="158" x2="640" y2="158" stroke="#5b6b82" stroke-width="1.5" marker-end="url(#arr)" marker-start="url(#arr)"/>
+  <text x="615" y="146" text-anchor="middle" fill="#5b6b82" font-size="10.5">keys ·</text>
+  <text x="615" y="176" text-anchor="middle" fill="#5b6b82" font-size="10.5">introspect</text>
+
+  <!-- callers -->
+  <rect x="30" y="300" width="200" height="180" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="130" y="328" text-anchor="middle" fill="#0f172a" font-size="15" font-weight="700">Callers</text>
+  <text x="46" y="358" fill="#334155" font-size="12">People &amp; apps</text>
+  <text x="46" y="375" fill="#5b6b82" font-size="11">Bearer JWT from your IdP</text>
+  <text x="46" y="402" fill="#334155" font-size="12">Scripts &amp; CI</text>
+  <text x="46" y="419" fill="#5b6b82" font-size="11">minted mk_… workspace token</text>
+  <text x="46" y="446" fill="#334155" font-size="12">AI agents</text>
+  <text x="46" y="463" fill="#5b6b82" font-size="11">MCP, routed deliberately</text>
+
+  <!-- gateway -->
+  <rect x="280" y="300" width="240" height="180" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="400" y="328" text-anchor="middle" fill="#0f172a" font-size="15" font-weight="700">Gateway — the single door</text>
+  <text x="400" y="348" text-anchor="middle" fill="#5b6b82" font-size="11">APISIX reference config ships with the resolver</text>
+  <text x="296" y="378" fill="#334155" font-size="12">• strips client-sent identity headers</text>
+  <text x="296" y="400" fill="#334155" font-size="12">• asks the resolver about every request</text>
+  <text x="296" y="422" fill="#334155" font-size="12">• forwards only the resolver’s headers</text>
+  <text x="296" y="444" fill="#334155" font-size="12">• the only network route to Core</text>
+
+  <!-- core -->
+  <rect x="590" y="300" width="230" height="180" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="705" y="328" text-anchor="middle" fill="#0f172a" font-size="15" font-weight="700">Minimal Core</text>
+  <text x="705" y="348" text-anchor="middle" fill="#5b6b82" font-size="11">trusts the six identity headers</text>
+  <text x="606" y="378" fill="#334155" font-size="12">• Auto API — every indexed table reads</text>
+  <text x="606" y="400" fill="#334155" font-size="12">• governed actions — all-or-nothing YAML</text>
+  <text x="606" y="422" fill="#334155" font-size="12">• MCP channel for agents</text>
+  <text x="606" y="444" fill="#334155" font-size="12">• roles, row rules, scoped views</text>
+
+  <!-- postgres -->
+  <rect x="880" y="300" width="150" height="180" rx="10" fill="#ffffff" stroke="#6ee7b7" stroke-width="1.5"/>
+  <text x="955" y="328" text-anchor="middle" fill="#047857" font-size="15" font-weight="700">Postgres</text>
+  <text x="955" y="348" text-anchor="middle" fill="#5b6b82" font-size="11">the last line</text>
+  <text x="894" y="378" fill="#334155" font-size="12">• triggers keyed on</text>
+  <text x="904" y="394" fill="#334155" font-size="12">session_user</text>
+  <text x="894" y="420" fill="#334155" font-size="12">• unique indexes</text>
+  <text x="894" y="446" fill="#334155" font-size="12">• narrow grants</text>
+
+  <!-- request path arrows -->
+  <line x1="230" y1="390" x2="280" y2="390" stroke="#5b6b82" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="255" y="380" text-anchor="middle" fill="#5b6b82" font-size="10.5">credential</text>
+
+  <line x1="520" y1="390" x2="590" y2="390" stroke="#5b6b82" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="555" y="378" text-anchor="middle" fill="#5b6b82" font-size="10.5">request +</text>
+  <text x="555" y="406" text-anchor="middle" fill="#5b6b82" font-size="10.5">six headers</text>
+
+  <line x1="820" y1="390" x2="880" y2="390" stroke="#5b6b82" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="850" y="380" text-anchor="middle" fill="#5b6b82" font-size="10.5">SQL</text>
+
+  <!-- gateway <-> resolver vertical -->
+  <line x1="370" y1="300" x2="370" y2="234" stroke="#5b6b82" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="358" y="272" text-anchor="end" fill="#5b6b82" font-size="10.5">POST /auth/verify</text>
+  <line x1="470" y1="234" x2="470" y2="300" stroke="#5b6b82" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="482" y="272" fill="#5b6b82" font-size="10.5">200 + identity headers</text>
+
+  <!-- dev vs prod footer -->
+  <rect x="30" y="516" width="1000" height="70" rx="10" fill="#eef2f7" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="530" y="544" text-anchor="middle" fill="#334155" font-size="12.5"><tspan fill="#b45309" font-weight="700">dev</tspan> — Core-direct: you write the headers yourself with one curl flag; that is how the chain tests its own rules.</text>
+  <text x="530" y="568" text-anchor="middle" fill="#334155" font-size="12.5"><tspan fill="#047857" font-weight="700">prod</tspan> — only the resolver writes them, and Core is reachable through the gateway alone.</text>
+</svg>

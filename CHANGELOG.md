@@ -1,10 +1,18 @@
 # CHANGELOG.md — Keep a Changelog (https://keepachangelog.com)
 
 ## [Unreleased]
+### Added
+### Changed
+### Fixed
+
+## [0.4.5] - 2026-12-07
 ### Changed
 - CI runs on push and pull request now that the public copy is live (free for public repositories).
-### Changed
 - `scripts/mirror-sync.sh` also fails the sync if a local path, the private account name or the owner's initials survive in the export, or if `MEMORY.md`, `PLAN.md` or `.claude` is still in it.
+- Production-stack architecture diagram (light SVG shown; dark variant
+  kept in `docs/img`) in the README's Deploy section, adapted from the
+  minimal-skill-chain repo: subtitle generalized, identity-header list
+  corrected to all six headers.
 
 ## [0.4.4] - 2026-12-07
 ### Added

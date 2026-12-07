@@ -182,6 +182,8 @@ docker build -t minimal-auth-resolver .
 
 ## Deploy
 
+<img alt="The production stack: callers, gateway, identity provider, auth resolver, Minimal Core, Postgres" src="docs/img/production-stack-light.svg">
+
 A ready-to-copy compose — gateway + resolver + Postgres, DB-first,
 secrets in files, nothing but the gateway exposed — is in
 [deploy/](deploy/), and the operations guide (topology, TLS and ports,
