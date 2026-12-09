@@ -13,7 +13,7 @@ KEYS=127.0.0.1:18791
 fails=0
 
 cleanup() {
-  docker rm -f "$K3S" >/dev/null 2>&1 || true
+  docker rm -f -v "$K3S" >/dev/null 2>&1 || true
   for pid in "${RESOLVER_PID:-}" "${JWKS_PID:-}"; do
     [ -n "$pid" ] || continue
     kill "$pid" 2>/dev/null || true
@@ -24,7 +24,7 @@ cleanup() {
 trap cleanup EXIT
 
 echo "starting a throwaway k3s..."
-docker rm -f "$K3S" >/dev/null 2>&1 || true
+docker rm -f -v "$K3S" >/dev/null 2>&1 || true
 docker run -d --name "$K3S" --privileged rancher/k3s:v1.33.4-k3s1 server \
   --disable=traefik,servicelb,metrics-server >/dev/null
 kc() { docker exec "$K3S" kubectl "$@"; }

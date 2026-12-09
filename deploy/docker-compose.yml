@@ -2,6 +2,7 @@
 # on an internal network. DB-first: workspaces are rows, created with
 # `docker compose run --rm --no-deps resolver workspace add …` — no
 # workspaces.json. What to edit: deploy/README.md.
+# Run ./setup.sh once first: it writes the secrets/ files this compose reads.
 name: minimal-auth
 
 services:
@@ -62,6 +63,6 @@ volumes:
 
 secrets:
   pg_password:
-    file: ./secrets/pg_password
+    file: ${SECRETS_DIR:-./secrets}/pg_password
   database_url:
-    file: ./secrets/database_url
+    file: ${SECRETS_DIR:-./secrets}/database_url

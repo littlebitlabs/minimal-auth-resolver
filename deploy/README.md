@@ -4,6 +4,10 @@ A minimal real deployment: gateway (APISIX) + resolver + Postgres.
 The full guide is [docs/deploy.md](../docs/deploy.md).
 
 ```bash
+./setup.sh
+```
+
+```bash
 docker compose up --build -d
 ```
 
@@ -16,8 +20,7 @@ docker compose run --rm --no-deps resolver workspace add --slug acme \
 
 | Where | What |
 |---|---|
-| `secrets/pg_password` | A real password. Change `secrets/database_url` to match |
-| `secrets/database_url` | The resolver's Postgres URL (same password) |
+| `secrets/` | Nothing: `./setup.sh` writes `pg_password` (random) and `database_url` (same password) once, and never overwrites. They are not committed, and the compose does not start without them |
 | `../gateway/apisix/apisix.yaml` | The values marked `yours`: your API domain (`hosts`), your engine (`upstream.nodes`) |
 | `docker-compose.yml` | Your engine service on the `private` network; TLS on or in front of the gateway |
 | `resolver.json` (optional) | Your identity provider — see the README's OIDC section; mount it and set `RESOLVER_CONFIG` |

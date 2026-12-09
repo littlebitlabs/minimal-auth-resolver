@@ -32,7 +32,8 @@ flowchart LR
 With the compose in [deploy/](../deploy/) (edit list in its README):
 
 ```bash
-cd deploy && docker compose up --build -d
+cd deploy && ./setup.sh   # once: random Postgres password and matching URL
+docker compose up --build -d
 ```
 
 To run the published image instead of building it
@@ -40,12 +41,12 @@ To run the published image instead of building it
 pulls are anonymous), add the override; `RESOLVER_VERSION` pins a release:
 
 ```bash
-cd deploy && RESOLVER_VERSION=0.4.5 docker compose \
+cd deploy && RESOLVER_VERSION=0.4.7 docker compose \
   -f docker-compose.yml -f docker-compose.published.yml up -d
 ```
 
 Or plain `docker run`, after `docker build -t minimal-auth-resolver .`
-(or `docker pull artifacts.littlebitlabs.com/littlebitlabs/minimal-auth-resolver:0.4.5`):
+(or `docker pull artifacts.littlebitlabs.com/littlebitlabs/minimal-auth-resolver:0.4.7`):
 
 ```bash
 docker run -d --name resolver --network my-private-net \

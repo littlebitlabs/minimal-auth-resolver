@@ -9,8 +9,12 @@ cd "$(dirname "$0")"
 
 # Own project name: never the volumes or containers of a real deployment.
 export COMPOSE_PROJECT_NAME=resolver-deploy-smoke
+# Own secrets too: a real deployment's deploy/secrets is never read or written.
+SECRETS_DIR=$(mktemp -d)
+export SECRETS_DIR
 cleanup() { docker compose down --volumes --remove-orphans >/dev/null 2>&1; }
-trap cleanup EXIT
+trap 'cleanup; rm -rf "$SECRETS_DIR"' EXIT
+./setup.sh "$SECRETS_DIR" >/dev/null
 cleanup # start clean, also after an interrupted run
 
 docker compose up --build --detach --wait gateway

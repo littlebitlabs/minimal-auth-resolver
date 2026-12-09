@@ -16,6 +16,8 @@ tag=${1:-$(git describe --exact-match --match 'v*-*' HEAD 2>/dev/null || true)}
 [ -n "$tag" ] || { echo "publish: HEAD is not tagged; pass the release tag" >&2; exit 1; }
 version=$(git show "$tag:VERSION")
 case "$tag" in "v$version-"*) ;; *) echo "publish: $tag does not match VERSION $version" >&2; exit 1 ;; esac
+# Mandatory gate: nothing in the tagged tree may still point at an older release.
+scripts/check-version-refs.sh "$tag"
 
 host=${REGISTRY_HOST:-artifacts.littlebitlabs.com}
 image=${REGISTRY:-$host/littlebitlabs}/minimal-auth-resolver

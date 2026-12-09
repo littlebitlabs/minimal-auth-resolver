@@ -2,6 +2,7 @@
 .env.local
 .env
 /workspaces.json
+/deploy/secrets/
 # Build outputs
 /resolver
 dist/

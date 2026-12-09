@@ -76,7 +76,7 @@ type Verifier interface {
 go build -ldflags "-X main.version=$(cat VERSION)" -o resolver ./cmd/resolver
 ```
 
-- To release, on `main`: bump `VERSION`, promote the changelog's `[Unreleased]` to `[X.Y.Z] - YYYY-MM-DD` with a fresh empty `[Unreleased]` above it, commit as `chore(release): bump version to vX.Y.Z [YYYY-MM-DD]`, then tag and push:
+- To release, on `main`: bump `VERSION`, promote the changelog's `[Unreleased]` to `[X.Y.Z] - YYYY-MM-DD` with a fresh empty `[Unreleased]` above it, commit as `chore(release): bump version to vX.Y.Z [YYYY-MM-DD]`, complete the [release checklist](#release-checklist) (mandatory), then tag and push:
 
 ```bash
 git tag -a "vX.Y.Z-YYYY-MM-DD" -m "resolver X.Y.Z"
@@ -94,6 +94,23 @@ scripts/publish.sh             # pushes :X.Y.Z and :latest, amd64 + arm64
 ```
 
 - Published images: `artifacts.littlebitlabs.com/littlebitlabs/minimal-auth-resolver`.
+
+### Release checklist
+
+Mandatory for every release, in this order. A bump that leaves a doc or file pointing at the old version ships a wrong instruction, so no step is optional. `scripts/publish.sh` refuses a tag that fails the third box.
+
+Before tagging, on `main`:
+
+- [ ] `VERSION` is bumped, and the changelog's `[Unreleased]` is promoted to `[X.Y.Z] - YYYY-MM-DD` with a fresh empty `[Unreleased]` above it.
+- [ ] The bump is committed as `chore(release): bump version to vX.Y.Z [YYYY-MM-DD]`.
+- [ ] `scripts/check-version-refs.sh` passes: no file pins an older version (`RESOLVER_VERSION=`, image tags, `resolver X.Y.Z` output, release tags). Fix every hit.
+- [ ] What the script cannot see is updated too: version numbers written in prose, other repositories that pin or build this resolver (compose files, Dockerfiles, docs), and every skill, plugin or note that quotes the version. Search each for `minimal-auth-resolver` and read every version it shows.
+- [ ] `scripts/check.sh docker` is green: the image stamps `VERSION`.
+
+Then tag, push and publish as above. After publishing:
+
+- [ ] `docker run --rm <image>:X.Y.Z --version` and `<image>:latest --version` both print X.Y.Z.
+- [ ] The public copy has been synced and its `VERSION` reads X.Y.Z.
 
 ## Reporting a security problem
 

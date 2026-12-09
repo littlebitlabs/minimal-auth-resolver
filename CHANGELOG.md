@@ -2,14 +2,29 @@
 
 ## [Unreleased]
 ### Added
-- `scripts/publish.sh`: builds the image from a tagged release and pushes
-  `minimal-auth-resolver:X.Y.Z` and `:latest` (amd64 + arm64) to the
+### Changed
+### Fixed
+
+## [0.4.7] - 2026-12-09
+### Added
+- `deploy/setup.sh` writes the deploy compose's secrets: a random Postgres password and the matching database URL. It never overwrites existing files.
+- `scripts/check-version-refs.sh`: fails if the changelog's newest release is not `VERSION`, or any file still pins another version (`RESOLVER_VERSION=`, image tags, `resolver X.Y.Z`, release tags). `scripts/publish.sh` runs it on the tag and refuses to publish on a failure.
+- A mandatory release checklist in CONTRIBUTING.md: the version-reference check, what the script cannot see (prose, other repositories, skills and notes that quote the version), and the checks after publishing.
+### Changed
+- `deploy/secrets/` is no longer committed (git-ignored). The compose does not start until `./setup.sh` has run, so a copy of `deploy/` can no longer ship with the `change-me` password. `smoke.sh` generates its own secrets in a temp directory.
+- `scripts/mirror-sync.sh` reads the strings that must not survive from a file outside the repo (`$MIRROR_SCRUB_FILE`, default `~/.config/minimal-auth-resolver/mirror-scrub`; no file stops the sync) and is no longer part of the public export.
+### Fixed
+- `e2e/kubernetes/run.sh` removes the throwaway k3s with its anonymous volumes (`docker rm -f -v`); each run used to leave four behind.
+- The pinned examples in `docs/deploy.md` and `deploy/docker-compose.published.yml` still said 0.4.5; they say 0.4.6.
+
+## [0.4.6] - 2026-12-07
+### Added
+- `scripts/publish.sh`: builds the image from a release tag (any checkout) and
+  pushes `minimal-auth-resolver:X.Y.Z` and `:latest` (amd64 + arm64) to the
   Littlebit Labs registry; `--dry-run` builds and checks only. Release steps
   are in CONTRIBUTING.md.
 - `deploy/docker-compose.published.yml`: override that runs the published
   image instead of building it (`RESOLVER_VERSION` pins a release).
-### Changed
-### Fixed
 
 ## [0.4.5] - 2026-12-07
 ### Changed
