@@ -33,7 +33,7 @@ Fail closed, with the reason named:
 | Slug not in the provider's `workspaces` list | `403 workspace_not_bound` |
 | `tenant_claim` set, workspace has no `tenants[<name>]` binding | `403 workspace_not_bound` |
 | Workspace bound, but the token carries another tenant's id | `403 no_role_in_workspace` (genuine token, not yours) |
-| Token from an issuer no entry claims | `401 unknown_issuer` |
+| Token from an issuer no entry claims | `401 unknown_issuer` (with a webhook or introspection fallback, that fallback judges it instead) |
 | Zitadel rung, workspace has no `zitadel_org_id` | `403 workspace_not_bound` |
 
 ## 1. One provider, named workspaces (single tenant)

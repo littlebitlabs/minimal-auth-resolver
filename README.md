@@ -245,8 +245,8 @@ What gets refused, and how it reads:
 
 | Reason | Status | When |
 |---|---|---|
-| `unknown_issuer` | 401 | No provider is configured for the token's `iss` |
-| `invalid_token` | 401 | Bad signature, wrong audience, expired, no usable user id |
+| `unknown_issuer` | 401 | No provider is configured for the token's `iss`, and no fallback is. With a fallback, [it judges the token instead](#which-verifier-gets-a-credential) |
+| `invalid_token` | 401 | Bad signature, wrong audience, expired, no usable user id, or your fallback refused it |
 | `workspace_not_bound` | 403 | The provider does not serve this workspace, or the workspace has no tenant binding |
 | `no_role_in_workspace` | 403 | Genuine token, but no mapped role, or another tenant's token |
 | `verifier_unavailable` | 503 | The provider or your endpoint did not answer (introspection, webhook), or the provider's signing keys could not be fetched and none were cached |
@@ -306,6 +306,7 @@ Your endpoint answers:
 
 - Your endpoint must check the secret: without it, anyone who can reach the endpoint can test credentials against it.
 - The caller sends the credential as `Authorization: Bearer <credential>`.
+- Your endpoint is asked about every bearer token no other verifier claims: opaque keys, and also JWTs from issuers you have not configured. Refuse (`401`) what it does not recognise; a well-formed token proves nothing.
 - Redirects are never followed. Use https unless the endpoint is on a private network.
 - `cache_seconds` (default 0, at most 300) keeps a positive answer; a credential you revoke keeps working here until its entry ends.
 
@@ -327,10 +328,11 @@ Take the first row that fits each kind of caller; they combine freely, except th
 |---|---|
 | `LB-Access-Token`, or `Bearer mk_…` | Workspace tokens |
 | `Bearer <JWT>` from a configured issuer | That provider (signature check) |
-| Any other `Bearer` token | The fallback: the webhook, or the one provider with `introspection_url` |
+| Any other `Bearer` token, including a JWT from an issuer you have not configured | The fallback: the webhook, or the one provider with `introspection_url` |
 | Nothing | `401 no_credential` |
 
 - Only one fallback can be configured. A webhook and an introspection provider together refuse to start: such a token carries nothing that says where it came from.
+- Without a fallback, a JWT from an unconfigured issuer is refused `unknown_issuer`, and any other bearer token `no_credential`. With one, the fallback receives the credential and its verdict is the answer: a stranger's JWT it rejects reads `invalid_token`, and the audit line says `rung: fallback`.
 
 ## Configuration
 
@@ -469,7 +471,7 @@ Every `/auth/verify` request and every admin API call leaves one JSON line on st
 | Field | Meaning |
 |---|---|
 | `workspace` | The slug the request named. `(not a slug)` when the value does not look like one |
-| `rung` | The kind of credential: `token`, `jwt`, `fallback`, `deprecated`, `none`. `admin` for the admin API |
+| `rung` | Who judged the credential: `token`, `jwt` (a configured provider), `fallback` (the webhook or introspection endpoint, which also judges any JWT no provider claims), `deprecated`, `none`. `admin` for the admin API |
 | `user` | Who was identified. Empty when nobody was: a refused credential names nobody |
 | `reason` | `ok`, or the refusal's name |
 

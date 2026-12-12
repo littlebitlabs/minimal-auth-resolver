@@ -41,12 +41,12 @@ To run the published image instead of building it
 pulls are anonymous), add the override; `RESOLVER_VERSION` pins a release:
 
 ```bash
-cd deploy && RESOLVER_VERSION=0.4.7 docker compose \
+cd deploy && RESOLVER_VERSION=0.4.8 docker compose \
   -f docker-compose.yml -f docker-compose.published.yml up -d
 ```
 
 Or plain `docker run`, after `docker build -t minimal-auth-resolver .`
-(or `docker pull artifacts.littlebitlabs.com/littlebitlabs/minimal-auth-resolver:0.4.7`):
+(or `docker pull artifacts.littlebitlabs.com/littlebitlabs/minimal-auth-resolver:0.4.8`):
 
 ```bash
 docker run -d --name resolver --network my-private-net \

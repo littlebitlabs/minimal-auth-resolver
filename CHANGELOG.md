@@ -5,6 +5,13 @@
 ### Changed
 ### Fixed
 
+## [0.4.8] - 2026-12-12
+### Added
+### Changed
+- The README and `docs/tenancy.md` state the routing: a JWT from an issuer you have not configured goes to the fallback when there is one, and is refused `unknown_issuer` only without one. The webhook section says the webhook is asked about such tokens too, and the `rung` field is described by who judged the credential.
+### Fixed
+- A JWT no configured provider claims, judged by the webhook or introspection fallback, is audited and counted with `rung: fallback`. It used to say `jwt`, which hid that the fallback had seen the credential.
+
 ## [0.4.7] - 2026-12-09
 ### Added
 - `deploy/setup.sh` writes the deploy compose's secrets: a random Postgres password and the matching database URL. It never overwrites existing files.

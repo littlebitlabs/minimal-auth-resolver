@@ -1,6 +1,6 @@
 # Override: run the published resolver image instead of building it.
 #   cd deploy
-#   RESOLVER_VERSION=0.4.7 docker compose -f docker-compose.yml -f docker-compose.published.yml up -d
+#   RESOLVER_VERSION=0.4.8 docker compose -f docker-compose.yml -f docker-compose.published.yml up -d
 # Without RESOLVER_VERSION you get :latest. Pulls are anonymous.
 services:
   resolver:

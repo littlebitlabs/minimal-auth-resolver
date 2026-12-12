@@ -255,14 +255,16 @@ func (h *Handler) verifyToken(w http.ResponseWriter, r *http.Request, slug, raw 
 
 // verifyJWT is the JWT rung: workspace first (a verifier judges the token for
 // that workspace), then the verifier for the token's issuer. A token no
-// configured issuer claims goes to the fallback, when there is one.
-func (h *Handler) verifyJWT(w http.ResponseWriter, r *http.Request, slug, raw string) {
+// configured issuer claims goes to the fallback, when there is one, and is
+// audited as the fallback's: it is the fallback that judged it.
+func (h *Handler) verifyJWT(w *recorder, r *http.Request, slug, raw string) {
 	ws, ok := h.lookupWorkspace(w, slug)
 	if !ok {
 		return
 	}
 	ident, err := h.JWT.Verify(r.Context(), ws, raw)
 	if errors.Is(err, credential.ErrUnknownIssuer) && h.Fallback != nil {
+		w.rung = "fallback"
 		ident, err = h.Fallback.Verify(r.Context(), ws, raw)
 	}
 	h.answer(w, slug, ws, ident, err)

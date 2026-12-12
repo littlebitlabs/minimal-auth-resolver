@@ -53,6 +53,28 @@ func TestFallbackGetsUnclaimedBearerTokens(t *testing.T) {
 	}
 }
 
+// A JWT no configured issuer claims is judged by the fallback, so the audit
+// line and the metrics say "fallback"; a JWT a provider claims stays "jwt".
+func TestUnclaimedJWTIsAuditedAsTheFallbacks(t *testing.T) {
+	f := newFixture(t, pin)
+	kc := withOIDC(t, f)
+	f.h.Fallback = &stubVerifier{err: fmt.Errorf("webhook: credential refused")}
+	logs := captureLog(f.h)
+
+	w := f.call(t, "acme", kc.Sign(t, kcClaims("https://stranger.example")), nil)
+	wantCode(t, w, http.StatusUnauthorized)
+	if !strings.Contains(w.Body.String(), "invalid_token") {
+		t.Fatalf("unclaimed JWT, fallback refuses: %s", w.Body.String())
+	}
+	wantCode(t, f.call(t, "acme", kc.Sign(t, kcClaims(kcIssuer)), nil), http.StatusOK)
+
+	got := auditLines(t, logs)
+	if len(got) != 2 || got[0].Rung != "fallback" || got[0].Reason != "invalid_token" ||
+		got[1].Rung != "jwt" || got[1].Reason != "ok" {
+		t.Fatalf("audit lines = %+v, want fallback/invalid_token then jwt/ok", got)
+	}
+}
+
 func TestFallbackRefusalsAreNamed(t *testing.T) {
 	for name, c := range map[string]struct {
 		err    error
