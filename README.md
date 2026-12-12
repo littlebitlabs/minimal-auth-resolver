@@ -574,6 +574,13 @@ e2e/gateway/run.sh
 - How to build, test and add a verifier: [CONTRIBUTING.md](CONTRIBUTING.md).
 - How to report a vulnerability, and the security rules this component keeps: [SECURITY.md](SECURITY.md).
 
+## From our blog
+
+- [Inside the auth stack](https://littlebitlabs.github.io/agents-vs-databases/posts/inside-the-auth-stack/)
+- [The auth stack: the resolver](https://littlebitlabs.github.io/agents-vs-databases/posts/auth-stack-resolver/)
+- [Adding authentication to Minimal](https://littlebitlabs.github.io/agents-vs-databases/posts/adding-authentication-to-minimal/)
+- [All posts: Agents vs Databases](https://littlebitlabs.github.io/agents-vs-databases/)
+
 ## Licence
 
 MIT — see [LICENSE](LICENSE). Minimal itself is a separate, commercially licensed product.
